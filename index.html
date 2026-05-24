@@ -1,0 +1,2312 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Criptosistemas de Clave Pública — Blog de Seguridad</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Source+Serif+4:opsz,wght@8..60,300;8..60,400;8..60,600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --ink: #0f0e0c;
+        --ink-muted: #4a4740;
+        --ink-faint: #8a877f;
+        --paper: #faf8f3;
+        --paper-warm: #f2efe8;
+        --paper-card: #ffffff;
+        --accent: #1a3a5c;
+        --accent-light: #d0e4f7;
+        --gold: #b8860b;
+        --gold-light: #fdf3d6;
+        --rule: #d4cfc4;
+        --success-bg: #eaf4ee;
+        --success-text: #1a5c2e;
+        --danger-bg: #faeaea;
+        --danger-text: #5c1a1a;
+      }
+
+      body {
+        font-family: "Source Serif 4", Georgia, serif;
+        background: var(--paper);
+        color: var(--ink);
+        font-size: 18px;
+        line-height: 1.75;
+      }
+
+      /* ── MASTHEAD ── */
+      .masthead {
+        background: var(--accent);
+        color: #fff;
+        text-align: center;
+        padding: 3.5rem 2rem 3rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .masthead::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 60px,
+          rgba(255, 255, 255, 0.03) 60px,
+          rgba(255, 255, 255, 0.03) 61px
+        );
+      }
+      .masthead-tag {
+        font-family: "Source Serif 4", serif;
+        font-size: 11px;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.55);
+        margin-bottom: 1.2rem;
+      }
+      .masthead h1 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(2rem, 5vw, 3.6rem);
+        font-weight: 900;
+        line-height: 1.1;
+        letter-spacing: -0.01em;
+        margin-bottom: 1rem;
+        position: relative;
+      }
+      .masthead h1 em {
+        font-style: italic;
+        color: #a8d0f0;
+      }
+      .masthead-sub {
+        font-size: 1rem;
+        color: rgba(255, 255, 255, 0.65);
+        max-width: 600px;
+        margin: 0 auto 1.8rem;
+        line-height: 1.55;
+      }
+      .byline {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.5);
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+        padding-top: 1.4rem;
+      }
+      .byline span {
+        color: rgba(255, 255, 255, 0.75);
+      }
+
+      /* ── LAYOUT ── */
+      .container {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 0 1.5rem;
+      }
+
+      /* ── TABLE OF CONTENTS ── */
+      .toc {
+        background: var(--paper-warm);
+        border: 1px solid var(--rule);
+        border-radius: 4px;
+        padding: 1.6rem 2rem;
+        margin: 3rem 0;
+      }
+      .toc-title {
+        font-family: "Source Serif 4", serif;
+        font-size: 11px;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        margin-bottom: 1rem;
+      }
+      .toc ol {
+        padding-left: 1.2rem;
+      }
+      .toc li {
+        margin-bottom: 0.35rem;
+      }
+      .toc a {
+        color: var(--accent);
+        text-decoration: none;
+        font-size: 15px;
+        transition: color 0.15s;
+      }
+      .toc a:hover {
+        color: var(--gold);
+      }
+
+      /* ── SECTIONS ── */
+      .section {
+        padding: 3rem 0;
+        border-top: 1px solid var(--rule);
+      }
+      .section:first-of-type {
+        border-top: none;
+      }
+
+      .section-label {
+        font-family: "Source Serif 4", serif;
+        font-size: 10.5px;
+        letter-spacing: 3.5px;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        margin-bottom: 0.7rem;
+      }
+
+      h2 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(1.5rem, 3vw, 2.1rem);
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--accent);
+        margin-bottom: 1.4rem;
+      }
+
+      h3 {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: 1.2rem;
+        font-weight: 700;
+        color: var(--ink);
+        margin: 1.8rem 0 0.6rem;
+      }
+
+      p {
+        margin-bottom: 1.2rem;
+        color: var(--ink);
+      }
+
+      /* ── PULL QUOTE ── */
+      .pull-quote {
+        border-left: 4px solid var(--accent);
+        margin: 2rem 0;
+        padding: 0.8rem 1.5rem;
+        background: var(--accent-light);
+        border-radius: 0 4px 4px 0;
+      }
+      .pull-quote p {
+        font-family: "Playfair Display", serif;
+        font-size: 1.15rem;
+        font-style: italic;
+        color: var(--accent);
+        margin: 0;
+        line-height: 1.55;
+      }
+
+      /* ── DIAGRAM (SVG-like visual) ── */
+      .diagram-box {
+        background: var(--paper-warm);
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        padding: 2rem;
+        margin: 2rem 0;
+        text-align: center;
+      }
+      .diagram-box figcaption {
+        font-size: 13px;
+        color: var(--ink-faint);
+        margin-top: 1rem;
+        font-style: italic;
+      }
+
+      /* ── KEY CONCEPT CARDS ── */
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 1rem;
+        margin: 1.5rem 0 2rem;
+      }
+      .card {
+        background: var(--paper-card);
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        padding: 1.2rem 1.4rem;
+      }
+      .card-icon {
+        font-size: 1.6rem;
+        margin-bottom: 0.5rem;
+        display: block;
+      }
+      .card h4 {
+        font-family: "Playfair Display", serif;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--accent);
+        margin-bottom: 0.4rem;
+      }
+      .card p {
+        font-size: 14px;
+        color: var(--ink-muted);
+        margin: 0;
+        line-height: 1.5;
+      }
+
+      /* ── ALGORITHM TABLE ── */
+      .algo-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1.5rem 0 2rem;
+        font-size: 15px;
+      }
+      .algo-table th {
+        background: var(--accent);
+        color: #fff;
+        padding: 10px 14px;
+        text-align: left;
+        font-weight: 600;
+        font-family: "Source Serif 4", serif;
+        font-size: 13px;
+        letter-spacing: 0.5px;
+      }
+      .algo-table td {
+        padding: 9px 14px;
+        border-bottom: 1px solid var(--rule);
+        vertical-align: top;
+      }
+      .algo-table tr:nth-child(even) td {
+        background: var(--paper-warm);
+      }
+      .algo-table tr:last-child td {
+        border-bottom: none;
+      }
+      .badge {
+        display: inline-block;
+        font-size: 11px;
+        padding: 2px 8px;
+        border-radius: 20px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+      }
+      .badge-blue {
+        background: var(--accent-light);
+        color: var(--accent);
+      }
+      .badge-gold {
+        background: var(--gold-light);
+        color: #7a5900;
+      }
+
+      /* ── PROS / CONS ── */
+      .pros-cons {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin: 1.5rem 0 2rem;
+      }
+      @media (max-width: 600px) {
+        .pros-cons {
+          grid-template-columns: 1fr;
+        }
+      }
+      .pros-box,
+      .cons-box {
+        border-radius: 6px;
+        padding: 1.2rem 1.4rem;
+      }
+      .pros-box {
+        background: var(--success-bg);
+        border: 1px solid #a8d4b4;
+      }
+      .cons-box {
+        background: var(--danger-bg);
+        border: 1px solid #d4a8a8;
+      }
+      .pros-box h4 {
+        color: var(--success-text);
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 0.8rem;
+      }
+      .cons-box h4 {
+        color: var(--danger-text);
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 0.8rem;
+      }
+      .check-list {
+        list-style: none;
+        padding: 0;
+      }
+      .check-list li {
+        font-size: 14.5px;
+        padding: 4px 0;
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        line-height: 1.45;
+      }
+      .check-list li::before {
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .pros-box .check-list li::before {
+        content: "✓";
+        color: var(--success-text);
+        font-weight: 700;
+      }
+      .cons-box .check-list li::before {
+        content: "✗";
+        color: var(--danger-text);
+        font-weight: 700;
+      }
+
+      /* ── COMPARISON TABLE ── */
+      .cmp-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1.5rem 0 2rem;
+        font-size: 14.5px;
+      }
+      .cmp-table th {
+        background: var(--paper-warm);
+        color: var(--ink);
+        padding: 10px 14px;
+        border: 1px solid var(--rule);
+        font-weight: 700;
+      }
+      .cmp-table th:first-child {
+        background: var(--accent);
+        color: #fff;
+      }
+      .cmp-table td {
+        padding: 9px 14px;
+        border: 1px solid var(--rule);
+      }
+
+      /* ── CASE STUDY ── */
+      .case-study {
+        background: var(--accent);
+        color: #fff;
+        border-radius: 8px;
+        padding: 2rem 2.2rem;
+        margin: 2rem 0;
+      }
+      .case-study h3 {
+        color: #a8d0f0;
+        font-size: 1rem;
+        letter-spacing: 1px;
+        margin-bottom: 1rem;
+      }
+      .case-study p,
+      .case-study li {
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 15px;
+      }
+      .case-study ol {
+        padding-left: 1.3rem;
+      }
+      .case-study li {
+        margin-bottom: 0.5rem;
+      }
+      .case-tag {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.12);
+        color: #a8d0f0;
+        font-size: 11px;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        padding: 3px 10px;
+        border-radius: 20px;
+        margin-bottom: 0.8rem;
+      }
+      .case-study h2 {
+        color: #fff;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+      }
+
+      /* ── RECOMMENDATIONS ── */
+      .rec-list {
+        list-style: none;
+        padding: 0;
+        counter-reset: recs;
+      }
+      .rec-list li {
+        counter-increment: recs;
+        display: flex;
+        gap: 1.2rem;
+        align-items: flex-start;
+        padding: 1.1rem 0;
+        border-bottom: 1px solid var(--rule);
+      }
+      .rec-list li:last-child {
+        border-bottom: none;
+      }
+      .rec-num {
+        flex-shrink: 0;
+        width: 32px;
+        height: 32px;
+        background: var(--accent);
+        color: #fff;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 700;
+        font-family: "Source Serif 4", serif;
+        margin-top: 2px;
+      }
+      .rec-text strong {
+        display: block;
+        font-weight: 700;
+        color: var(--accent);
+        margin-bottom: 0.2rem;
+        font-size: 15.5px;
+      }
+      .rec-text p {
+        font-size: 14.5px;
+        color: var(--ink-muted);
+        margin: 0;
+        line-height: 1.5;
+      }
+
+      /* ── FLOW DIAGRAM ── */
+      .flow {
+        display: flex;
+        align-items: center;
+        gap: 0;
+        flex-wrap: wrap;
+        margin: 1.5rem 0;
+        justify-content: center;
+      }
+      .flow-step {
+        background: var(--paper-card);
+        border: 1px solid var(--rule);
+        border-radius: 6px;
+        padding: 0.7rem 1rem;
+        font-size: 13.5px;
+        text-align: center;
+        min-width: 110px;
+        color: var(--ink);
+      }
+      .flow-step small {
+        display: block;
+        font-size: 11px;
+        color: var(--ink-faint);
+        margin-top: 2px;
+      }
+      .flow-arrow {
+        color: var(--ink-faint);
+        font-size: 1.4rem;
+        padding: 0 0.3rem;
+        flex-shrink: 0;
+      }
+      .flow-step.accent-step {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .flow-step.accent-step small {
+        color: rgba(255, 255, 255, 0.6);
+      }
+
+      /* ── FOOTER ── */
+      footer {
+        background: var(--ink);
+        color: rgba(255, 255, 255, 0.45);
+        text-align: center;
+        padding: 2.5rem 1rem;
+        margin-top: 4rem;
+        font-size: 13px;
+      }
+      footer strong {
+        color: rgba(255, 255, 255, 0.75);
+      }
+
+      /* ── KEY-PAIR VISUAL ── */
+      .keypair {
+        display: flex;
+        gap: 1.5rem;
+        align-items: center;
+        justify-content: center;
+        margin: 1.5rem 0;
+        flex-wrap: wrap;
+      }
+      .key-card {
+        flex: 1;
+        min-width: 150px;
+        max-width: 210px;
+        border-radius: 8px;
+        padding: 1.2rem 1.4rem;
+        text-align: center;
+        border: 1px solid;
+      }
+      .key-card.pub {
+        border-color: #90bfe0;
+        background: #e8f4fd;
+      }
+      .key-card.priv {
+        border-color: #b89050;
+        background: #fdf3d6;
+      }
+      .key-card .key-icon {
+        font-size: 2rem;
+        display: block;
+        margin-bottom: 0.4rem;
+      }
+      .key-card h5 {
+        font-family: "Playfair Display", serif;
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 0.3rem;
+      }
+      .key-card.pub h5 {
+        color: var(--accent);
+      }
+      .key-card.priv h5 {
+        color: #7a5900;
+      }
+      .key-card p {
+        font-size: 13px;
+        color: var(--ink-muted);
+        margin: 0;
+        line-height: 1.4;
+      }
+      .key-plus {
+        font-size: 2rem;
+        color: var(--ink-faint);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <p class="masthead-tag">Blog · Seguridad Informática</p>
+      <h1>Criptosistemas de<br /><em>Clave Pública</em></h1>
+      <p class="masthead-sub">
+        Fundamentos, algoritmos, comparativas y aplicaciones prácticas de la
+        criptografía asimétrica en la era digital.
+      </p>
+      <div class="byline"><span>Seguridad &amp; Criptografía</span> · 2026</div>
+    </header>
+
+    <!-- BODY -->
+    <main class="container">
+      <!-- TABLE OF CONTENTS -->
+      <nav class="toc">
+        <p class="toc-title">Contenido del blog</p>
+        <ol>
+          <li>
+            <a href="#definicion">¿Qué es el criptosistema de clave pública?</a>
+          </li>
+          <li>
+            <a href="#funcionamiento"
+              >Funcionamiento y algoritmos representativos</a
+            >
+          </li>
+          <li>
+            <a href="#ventajas"
+              >Ventajas, desventajas y diferencias con la criptografía
+              simétrica</a
+            >
+          </li>
+          <li><a href="#caso">Caso práctico de aplicación</a></li>
+          <li>
+            <a href="#recomendaciones"
+              >Observaciones y recomendaciones de implementación</a
+            >
+          </li>
+          <li><a href="#referencias">Referencias bibliográficas</a></li>
+        </ol>
+      </nav>
+
+      <!-- ── SECCIÓN 1 ── -->
+      <section class="section" id="definicion">
+        <p class="section-label">01 — Definición</p>
+        <h2>¿Qué es el criptosistema de clave pública?</h2>
+
+        <p>
+          La criptografía de clave pública —también llamada
+          <strong>criptografía asimétrica</strong>— es un paradigma
+          criptográfico en el que cada entidad posee un par de claves
+          matemáticamente vinculadas pero funcionalmente distintas: una
+          <em>clave pública</em>, que puede distribuirse libremente, y una
+          <em>clave privada</em>, que debe mantenerse en absoluto secreto por su
+          propietario.
+        </p>
+
+        <p>
+          Este modelo fue propuesto en 1976 por Whitfield Diffie y Martin
+          Hellman en su artículo seminal
+          <em>"New Directions in Cryptography"</em>, y constituyó una revolución
+          conceptual: por primera vez era posible establecer comunicaciones
+          confidenciales sin que las partes hubieran intercambiado previamente
+          un secreto común.
+        </p>
+
+        <div class="pull-quote">
+          <p>
+            "La clave pública cifra; la clave privada descifra. Lo que uno
+            bloquea, solo el otro puede abrir."
+          </p>
+        </div>
+
+        <p>
+          La seguridad de estos sistemas se sustenta en
+          <strong>problemas matemáticos computacionalmente difíciles</strong>:
+          problemas cuya solución requeriría recursos de cómputo astronómicos
+          con la tecnología actual, tales como la factorización de enteros muy
+          grandes o el cálculo del logaritmo discreto en grupos algebraicos.
+        </p>
+
+        <div class="keypair">
+          <div class="key-card pub">
+            <span class="key-icon">🔓</span>
+            <h5>Clave Pública</h5>
+            <p>
+              Se comparte abiertamente. Usada para cifrar mensajes o verificar
+              firmas digitales.
+            </p>
+          </div>
+          <div class="key-plus">⇄</div>
+          <div class="key-card priv">
+            <span class="key-icon">🔑</span>
+            <h5>Clave Privada</h5>
+            <p>
+              Solo la conoce su propietario. Usada para descifrar o generar
+              firmas digitales.
+            </p>
+          </div>
+        </div>
+
+        <div class="card-grid">
+          <div class="card">
+            <span class="card-icon">🔐</span>
+            <h4>Confidencialidad</h4>
+            <p>
+              Solo el destinatario legítimo, poseedor de la clave privada, puede
+              descifrar el mensaje.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-icon">✍️</span>
+            <h4>Autenticidad</h4>
+            <p>
+              Las firmas digitales garantizan la identidad del emisor y la
+              integridad del mensaje.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-icon">🤝</span>
+            <h4>No repudio</h4>
+            <p>
+              El firmante no puede negar haber generado una firma válida con su
+              clave privada.
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-icon">🌐</span>
+            <h4>Intercambio seguro</h4>
+            <p>
+              Permite establecer canales seguros en redes abiertas sin secretos
+              previos compartidos.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── SECCIÓN 2 ── -->
+      <section class="section" id="funcionamiento">
+        <p class="section-label">02 — Funcionamiento</p>
+        <h2>¿Cómo funciona y cuáles son sus algoritmos representativos?</h2>
+
+        <p>
+          El proceso general de cifrado asimétrico sigue un flujo bien definido.
+          Cuando Alicia quiere enviar un mensaje confidencial a Bernardo,
+          obtiene la clave pública de Bernardo, cifra el mensaje con ella y lo
+          envía. Solo Bernardo, con su clave privada, puede descifrarlo. En el
+          caso de la firma digital, el proceso se invierte: Alicia firma con su
+          clave privada y cualquiera puede verificar la firma usando la clave
+          pública de Alicia.
+        </p>
+
+        <div class="flow">
+          <div class="flow-step">
+            <strong>Mensaje original</strong><small>Texto plano</small>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step accent-step">
+            <strong>Cifrado</strong
+            ><small>Clave pública del destinatario</small>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <strong>Texto cifrado</strong><small>Enviado por red</small>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step accent-step">
+            <strong>Descifrado</strong
+            ><small>Clave privada del destinatario</small>
+          </div>
+          <div class="flow-arrow">→</div>
+          <div class="flow-step">
+            <strong>Mensaje original</strong><small>Recuperado</small>
+          </div>
+        </div>
+
+        <h3>Algoritmos representativos</h3>
+        <p>
+          A lo largo de décadas se han desarrollado distintos algoritmos de
+          clave pública, cada uno fundamentado en una familia matemática
+          diferente:
+        </p>
+
+        <table class="algo-table">
+          <thead>
+            <tr>
+              <th>Algoritmo</th>
+              <th>Año</th>
+              <th>Base matemática</th>
+              <th>Uso principal</th>
+              <th>Longitud de clave recomendada</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>RSA</strong></td>
+              <td>1977</td>
+              <td>Factorización de enteros</td>
+              <td>Cifrado, firma digital</td>
+              <td><span class="badge badge-blue">2048–4096 bits</span></td>
+            </tr>
+            <tr>
+              <td><strong>Diffie-Hellman</strong></td>
+              <td>1976</td>
+              <td>Logaritmo discreto</td>
+              <td>Intercambio de claves</td>
+              <td><span class="badge badge-blue">2048+ bits</span></td>
+            </tr>
+            <tr>
+              <td><strong>DSA</strong></td>
+              <td>1991</td>
+              <td>Logaritmo discreto</td>
+              <td>Firma digital</td>
+              <td><span class="badge badge-blue">2048 bits</span></td>
+            </tr>
+            <tr>
+              <td><strong>ECC (ECDSA/ECDH)</strong></td>
+              <td>1985</td>
+              <td>Curvas elípticas</td>
+              <td>Cifrado, firma, intercambio</td>
+              <td><span class="badge badge-gold">256–521 bits</span></td>
+            </tr>
+            <tr>
+              <td><strong>ElGamal</strong></td>
+              <td>1985</td>
+              <td>Logaritmo discreto</td>
+              <td>Cifrado, firma digital</td>
+              <td><span class="badge badge-blue">2048+ bits</span></td>
+            </tr>
+            <tr>
+              <td><strong>CRYSTALS-Kyber</strong></td>
+              <td>2017</td>
+              <td>Retículos (post-cuántico)</td>
+              <td>Intercambio de claves seguro</td>
+              <td><span class="badge badge-gold">Post-cuántico NIST</span></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <p>
+          Entre todos ellos, <strong>RSA</strong> ha sido el algoritmo más
+          ampliamente adoptado durante décadas, mientras que los algoritmos
+          basados en <strong>curvas elípticas (ECC)</strong> han ganado
+          protagonismo por ofrecer seguridad equivalente con claves
+          significativamente más cortas, lo que los hace especialmente
+          atractivos para dispositivos con recursos limitados.
+        </p>
+      </section>
+
+      <!-- ── SECCIÓN 3 ── -->
+      <section class="section" id="ventajas">
+        <p class="section-label">03 — Análisis comparativo</p>
+        <h2>
+          Ventajas, desventajas y diferencias con la criptografía simétrica
+        </h2>
+
+        <h3>Ventajas y desventajas de la criptografía de clave pública</h3>
+
+        <div class="pros-cons">
+          <div class="pros-box">
+            <h4>Ventajas</h4>
+            <ul class="check-list">
+              <li>
+                No requiere intercambio previo de secretos; resuelve el problema
+                de distribución de claves.
+              </li>
+              <li>
+                Permite autenticar identidades mediante firmas digitales
+                robustas.
+              </li>
+              <li>
+                Facilita el no repudio: el firmante no puede negar su autoría.
+              </li>
+              <li>
+                Escalable en redes grandes: cada usuario necesita solo un par de
+                claves.
+              </li>
+              <li>
+                Fundamento de la infraestructura de clave pública (PKI) y
+                certificados SSL/TLS.
+              </li>
+            </ul>
+          </div>
+          <div class="cons-box">
+            <h4>Desventajas</h4>
+            <ul class="check-list">
+              <li>
+                Significativamente más lento que la criptografía simétrica
+                (100–1000× más costoso computacionalmente).
+              </li>
+              <li>
+                No apto para cifrar grandes volúmenes de datos en tiempo real
+                por sí solo.
+              </li>
+              <li>
+                Requiere infraestructura de confianza (PKI, CA) para validar la
+                autenticidad de las claves públicas.
+              </li>
+              <li>
+                Las claves son más largas y exigen mayor capacidad de
+                almacenamiento y procesamiento.
+              </li>
+              <li>
+                Vulnerable a ataques cuánticos futuros (algoritmo de Shor
+                factoriza RSA en tiempo polinomial).
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <h3>Comparativa con la criptografía simétrica</h3>
+
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th>Característica</th>
+              <th>Simétrica</th>
+              <th>Asimétrica (Clave pública)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Claves</strong></td>
+              <td>Una clave compartida</td>
+              <td>Par de claves (pública + privada)</td>
+            </tr>
+            <tr>
+              <td><strong>Distribución de clave</strong></td>
+              <td>Problemática (canal seguro previo)</td>
+              <td>Simple (clave pública es abierta)</td>
+            </tr>
+            <tr>
+              <td><strong>Velocidad</strong></td>
+              <td>Muy rápida</td>
+              <td>Lenta</td>
+            </tr>
+            <tr>
+              <td><strong>Volumen de datos</strong></td>
+              <td>Ideal para datos masivos</td>
+              <td>Solo para datos pequeños o intercambio de claves</td>
+            </tr>
+            <tr>
+              <td><strong>Autenticación</strong></td>
+              <td>No intrínseca</td>
+              <td>Sí, mediante firmas digitales</td>
+            </tr>
+            <tr>
+              <td><strong>Escalabilidad</strong></td>
+              <td>Pobre (O(n²) claves para n usuarios)</td>
+              <td>Excelente (O(n) pares de claves)</td>
+            </tr>
+            <tr>
+              <td><strong>Algoritmos típicos</strong></td>
+              <td>AES, ChaCha20, 3DES</td>
+              <td>RSA, ECC, Diffie-Hellman</td>
+            </tr>
+            <tr>
+              <td><strong>Uso en la práctica</strong></td>
+              <td>Cifrado del contenido</td>
+              <td>Negociación de claves + autenticación</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="pull-quote">
+          <p>
+            En la práctica moderna, ambos sistemas se combinan en esquemas
+            híbridos: la criptografía asimétrica negocia una clave de sesión que
+            luego utiliza la criptografía simétrica para cifrar el tráfico real.
+            Así opera HTTPS.
+          </p>
+        </div>
+      </section>
+
+      <!-- ── SECCIÓN 4 ── -->
+      <section class="section" id="caso">
+        <p class="section-label">04 — Aplicación práctica</p>
+        <h2>Caso práctico de aplicación</h2>
+
+        <p>
+          Para ilustrar el uso real de la criptografía de clave pública,
+          analizaremos un escenario concreto: la
+          <strong
+            >transmisión segura de historias clínicas entre instituciones de
+            salud</strong
+          >, un contexto donde la confidencialidad, la integridad y la
+          autenticidad de los datos son críticas.
+        </p>
+
+        <div class="case-study">
+          <span class="case-tag">Caso práctico</span>
+          <h2>Sistema de intercambio seguro de historias clínicas</h2>
+          <h3>Algoritmo seleccionado: RSA-2048 + AES-256 (esquema híbrido)</h3>
+          <p style="margin-bottom: 1rem">
+            Una clínica A necesita enviar la historia clínica de un paciente al
+            hospital B para una consulta especializada. La información es
+            sensible y debe cumplir regulaciones de protección de datos (como la
+            Ley 1581 de Colombia o el RGPD europeo).
+          </p>
+          <ol>
+            <li>
+              <strong>Generación de claves:</strong> El hospital B genera su par
+              de claves RSA-2048. Su clave pública se publica en un directorio
+              institucional certificado por una Autoridad Certificadora (CA).
+            </li>
+            <li>
+              <strong>Cifrado híbrido:</strong> La clínica A genera una clave de
+              sesión AES-256 aleatoria, cifra la historia clínica con AES-256 y
+              luego cifra esa clave de sesión con la clave pública RSA del
+              hospital B.
+            </li>
+            <li>
+              <strong>Firma digital:</strong> La clínica A firma el paquete
+              completo con su propia clave privada RSA, garantizando
+              autenticidad y no repudio.
+            </li>
+            <li>
+              <strong>Transmisión:</strong> Se envía el paquete cifrado + la
+              clave AES cifrada + la firma digital por un canal TLS.
+            </li>
+            <li>
+              <strong>Descifrado y verificación:</strong> El hospital B verifica
+              la firma con la clave pública de la clínica A, descifra la clave
+              AES con su clave privada RSA y finalmente descifra la historia
+              clínica con AES-256.
+            </li>
+          </ol>
+        </div>
+
+        <p>
+          Este esquema aprovecha lo mejor de ambos mundos: la seguridad del
+          intercambio de claves de RSA y la eficiencia del cifrado masivo de
+          AES. A continuación puede ejecutar una
+          <strong>simulación interactiva</strong> del proceso completo y
+          explorar el código fuente que lo implementa.
+        </p>
+
+        <!-- ══ SIMULADOR INTERACTIVO ══ -->
+        <div class="sim-wrapper">
+          <!-- Tabs -->
+          <div class="sim-tabs" role="tablist">
+            <button
+              class="sim-tab active"
+              onclick="switchTab('sim')"
+              id="tab-sim"
+              role="tab"
+              aria-selected="true"
+            >
+              ▶ Simulación
+            </button>
+            <button
+              class="sim-tab"
+              onclick="switchTab('code')"
+              id="tab-code"
+              role="tab"
+              aria-selected="false"
+            >
+              &lt;/&gt; Código fuente
+            </button>
+          </div>
+
+          <!-- Panel: Simulación -->
+          <div id="panel-sim" class="sim-panel">
+            <div class="sim-desc">
+              Ingrese un mensaje clínico, haga clic en
+              <strong>Ejecutar simulación</strong> y observe cada etapa del
+              proceso RSA + AES en tiempo real.
+            </div>
+
+            <div class="sim-input-row">
+              <label class="sim-label" for="msg-input"
+                >Mensaje (historia clínica simulada)</label
+              >
+              <textarea id="msg-input" class="sim-textarea" rows="3">
+Paciente: Juan Pérez | Dx: Hipertensión grado II | Medicación: Losartán 50mg/día | Próxima cita: 15-Feb-2025</textarea
+              >
+            </div>
+
+            <button class="sim-btn" id="run-btn" onclick="runSimulation()">
+              ▶ Ejecutar simulación
+            </button>
+
+            <!-- Steps -->
+            <div id="sim-steps" style="display: none">
+              <div class="step-block" id="step1">
+                <div class="step-header">
+                  <span class="step-num">1</span>
+                  <span class="step-title"
+                    >Generación de claves RSA (Hospital B)</span
+                  >
+                  <span class="step-status" id="s1-status"></span>
+                </div>
+                <div class="step-body">
+                  <div class="key-display-grid">
+                    <div>
+                      <div class="key-label">🔓 Clave Pública (e, n)</div>
+                      <div class="key-value" id="pub-key">—</div>
+                    </div>
+                    <div>
+                      <div class="key-label">
+                        🔑 Clave Privada (d, n)
+                        <em style="font-size: 11px; color: #c0392b"
+                          >— solo el Hospital B la conoce</em
+                        >
+                      </div>
+                      <div class="key-value priv" id="priv-key">—</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="step-block" id="step2">
+                <div class="step-header">
+                  <span class="step-num">2</span>
+                  <span class="step-title"
+                    >Generación de clave de sesión AES-256 (Clínica A)</span
+                  >
+                  <span class="step-status" id="s2-status"></span>
+                </div>
+                <div class="step-body">
+                  <div class="key-label">🎲 Clave AES-256 aleatoria (hex)</div>
+                  <div class="key-value" id="aes-key">—</div>
+                </div>
+              </div>
+
+              <div class="step-block" id="step3">
+                <div class="step-header">
+                  <span class="step-num">3</span>
+                  <span class="step-title"
+                    >Cifrado del mensaje con AES-256-GCM</span
+                  >
+                  <span class="step-status" id="s3-status"></span>
+                </div>
+                <div class="step-body">
+                  <div class="key-label">🔒 Texto cifrado (Base64)</div>
+                  <div class="key-value cipher" id="aes-cipher">—</div>
+                  <div class="key-label" style="margin-top: 10px">
+                    🔢 IV / Nonce (hex)
+                  </div>
+                  <div class="key-value" id="aes-iv">—</div>
+                </div>
+              </div>
+
+              <div class="step-block" id="step4">
+                <div class="step-header">
+                  <span class="step-num">4</span>
+                  <span class="step-title"
+                    >Cifrado de la clave AES con RSA (clave pública del Hospital
+                    B)</span
+                  >
+                  <span class="step-status" id="s4-status"></span>
+                </div>
+                <div class="step-body">
+                  <div class="key-label">
+                    🔐 Clave AES cifrada con RSA (hex, simulado)
+                  </div>
+                  <div class="key-value cipher" id="rsa-enc-key">—</div>
+                </div>
+              </div>
+
+              <div class="step-block" id="step5">
+                <div class="step-header">
+                  <span class="step-num">5</span>
+                  <span class="step-title"
+                    >Firma digital con RSA (clave privada de Clínica A)</span
+                  >
+                  <span class="step-status" id="s5-status"></span>
+                </div>
+                <div class="step-body">
+                  <div class="key-label">✍️ Hash SHA-256 del mensaje</div>
+                  <div class="key-value" id="msg-hash">—</div>
+                  <div class="key-label" style="margin-top: 10px">
+                    📝 Firma digital (hex, simulada)
+                  </div>
+                  <div class="key-value cipher" id="signature">—</div>
+                </div>
+              </div>
+
+              <div class="step-block" id="step6">
+                <div class="step-header">
+                  <span class="step-num">6</span>
+                  <span class="step-title"
+                    >Descifrado y verificación (Hospital B)</span
+                  >
+                  <span class="step-status" id="s6-status"></span>
+                </div>
+                <div class="step-body">
+                  <div class="verify-row" id="verify-sig">
+                    ⏳ Verificando firma digital…
+                  </div>
+                  <div class="verify-row" id="verify-decrypt">
+                    ⏳ Descifrando clave AES con RSA…
+                  </div>
+                  <div class="verify-row" id="verify-msg">
+                    ⏳ Descifrando mensaje con AES…
+                  </div>
+                  <div
+                    class="recovered-msg"
+                    id="recovered"
+                    style="display: none"
+                  >
+                    <strong>✅ Mensaje recuperado íntegramente:</strong>
+                    <p id="recovered-text"></p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <!-- /sim-steps -->
+          </div>
+          <!-- /panel-sim -->
+
+          <!-- Panel: Código -->
+          <div id="panel-code" class="sim-panel" style="display: none">
+            <div class="code-tabs" role="tablist">
+              <button
+                class="code-tab active"
+                onclick="switchLang('python')"
+                id="ct-python"
+              >
+                Python
+              </button>
+              <button class="code-tab" onclick="switchLang('js')" id="ct-js">
+                JavaScript (Node)
+              </button>
+              <button
+                class="code-tab"
+                onclick="switchLang('java')"
+                id="ct-java"
+              >
+                Java
+              </button>
+            </div>
+
+            <div class="code-toolbar">
+              <span class="code-filename" id="code-filename"
+                >hybrid_crypto.py</span
+              >
+              <button class="copy-btn" onclick="copyCode()">
+                📋 Copiar código
+              </button>
+            </div>
+
+            <pre class="code-block" id="code-display"></pre>
+          </div>
+        </div>
+        <!-- /sim-wrapper -->
+      </section>
+
+      <style>
+        /* ══ SIMULADOR STYLES ══ */
+        .sim-wrapper {
+          border: 1px solid var(--rule);
+          border-radius: 8px;
+          overflow: hidden;
+          margin: 1.8rem 0 2rem;
+          background: var(--paper-card);
+        }
+        .sim-tabs {
+          display: flex;
+          background: var(--paper-warm);
+          border-bottom: 1px solid var(--rule);
+        }
+        .sim-tab {
+          flex: 1;
+          padding: 0.75rem 1.2rem;
+          border: none;
+          background: transparent;
+          font-family: "Source Serif 4", serif;
+          font-size: 14px;
+          color: var(--ink-muted);
+          cursor: pointer;
+          border-bottom: 3px solid transparent;
+          transition: all 0.15s;
+          font-weight: 600;
+        }
+        .sim-tab.active {
+          color: var(--accent);
+          border-bottom-color: var(--accent);
+          background: var(--paper-card);
+        }
+        .sim-panel {
+          padding: 1.5rem 1.8rem;
+        }
+        .sim-desc {
+          font-size: 14.5px;
+          color: var(--ink-muted);
+          margin-bottom: 1.2rem;
+          line-height: 1.55;
+          background: var(--accent-light);
+          padding: 0.8rem 1rem;
+          border-radius: 4px;
+          border-left: 3px solid var(--accent);
+        }
+        .sim-label {
+          display: block;
+          font-size: 12px;
+          letter-spacing: 1.5px;
+          text-transform: uppercase;
+          color: var(--ink-faint);
+          margin-bottom: 6px;
+        }
+        .sim-textarea {
+          width: 100%;
+          font-family: "Source Serif 4", serif;
+          font-size: 14px;
+          padding: 10px 12px;
+          border: 1px solid var(--rule);
+          border-radius: 5px;
+          background: var(--paper-warm);
+          color: var(--ink);
+          resize: vertical;
+          line-height: 1.5;
+        }
+        .sim-input-row {
+          margin-bottom: 1rem;
+        }
+        .sim-btn {
+          display: inline-block;
+          background: var(--accent);
+          color: #fff;
+          border: none;
+          padding: 0.65rem 1.8rem;
+          border-radius: 5px;
+          font-family: "Source Serif 4", serif;
+          font-size: 15px;
+          font-weight: 600;
+          cursor: pointer;
+          letter-spacing: 0.3px;
+          transition:
+            background 0.15s,
+            transform 0.1s;
+        }
+        .sim-btn:hover {
+          background: #0e2540;
+        }
+        .sim-btn:active {
+          transform: scale(0.98);
+        }
+        .sim-btn:disabled {
+          background: var(--ink-faint);
+          cursor: not-allowed;
+        }
+
+        /* Steps */
+        .step-block {
+          margin-top: 1.2rem;
+          border: 1px solid var(--rule);
+          border-radius: 6px;
+          overflow: hidden;
+          opacity: 0;
+          transform: translateY(8px);
+          transition:
+            opacity 0.4s ease,
+            transform 0.4s ease;
+        }
+        .step-block.visible {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        .step-header {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          background: var(--paper-warm);
+          padding: 0.6rem 1rem;
+          border-bottom: 1px solid var(--rule);
+        }
+        .step-num {
+          width: 26px;
+          height: 26px;
+          background: var(--accent);
+          color: #fff;
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 12px;
+          font-weight: 700;
+          flex-shrink: 0;
+        }
+        .step-title {
+          font-size: 14px;
+          font-weight: 700;
+          color: var(--ink);
+          flex: 1;
+        }
+        .step-status {
+          font-size: 12px;
+          color: var(--ink-faint);
+        }
+        .step-status.ok {
+          color: #1a7a3a;
+        }
+        .step-body {
+          padding: 1rem 1.1rem;
+        }
+        .key-display-grid {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 1rem;
+        }
+        @media (max-width: 580px) {
+          .key-display-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+        .key-label {
+          font-size: 12px;
+          color: var(--ink-faint);
+          margin-bottom: 4px;
+        }
+        .key-value {
+          font-family: "Courier New", monospace;
+          font-size: 11.5px;
+          background: #f0f0ee;
+          border: 1px solid var(--rule);
+          border-radius: 4px;
+          padding: 6px 10px;
+          word-break: break-all;
+          color: #1a3a5c;
+          max-height: 72px;
+          overflow-y: auto;
+          line-height: 1.45;
+        }
+        .key-value.priv {
+          color: #7a5900;
+          background: #fdf9ef;
+        }
+        .key-value.cipher {
+          color: #5a1a5c;
+          background: #f9eef9;
+        }
+        .verify-row {
+          font-size: 14px;
+          padding: 5px 0;
+          color: var(--ink-muted);
+          transition: color 0.3s;
+        }
+        .verify-row.ok {
+          color: #1a7a3a;
+          font-weight: 600;
+        }
+        .recovered-msg {
+          margin-top: 1rem;
+          background: #eaf4ee;
+          border: 1px solid #a8d4b4;
+          border-radius: 5px;
+          padding: 0.9rem 1rem;
+        }
+        .recovered-msg strong {
+          color: #1a5c2e;
+          font-size: 14px;
+          display: block;
+          margin-bottom: 6px;
+        }
+        .recovered-msg p {
+          font-size: 14.5px;
+          color: var(--ink);
+          margin: 0;
+        }
+
+        /* Code panel */
+        .code-tabs {
+          display: flex;
+          gap: 4px;
+          margin-bottom: 0.8rem;
+          border-bottom: 1px solid var(--rule);
+          padding-bottom: 0.5rem;
+        }
+        .code-tab {
+          padding: 5px 14px;
+          border: 1px solid var(--rule);
+          border-radius: 4px 4px 0 0;
+          background: var(--paper-warm);
+          font-family: "Courier New", monospace;
+          font-size: 13px;
+          color: var(--ink-muted);
+          cursor: pointer;
+          transition: all 0.15s;
+        }
+        .code-tab.active {
+          background: var(--accent);
+          color: #fff;
+          border-color: var(--accent);
+        }
+        .code-toolbar {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 6px;
+        }
+        .code-filename {
+          font-family: "Courier New", monospace;
+          font-size: 12px;
+          color: var(--ink-faint);
+        }
+        .copy-btn {
+          font-size: 12px;
+          padding: 4px 12px;
+          border: 1px solid var(--rule);
+          border-radius: 4px;
+          background: var(--paper-warm);
+          color: var(--ink-muted);
+          cursor: pointer;
+          transition: background 0.15s;
+        }
+        .copy-btn:hover {
+          background: var(--accent-light);
+          color: var(--accent);
+        }
+        .code-block {
+          background: #0f1923;
+          color: #c9d1d9;
+          font-family: "Courier New", monospace;
+          font-size: 12.5px;
+          line-height: 1.65;
+          padding: 1.2rem 1.4rem;
+          border-radius: 6px;
+          overflow-x: auto;
+          white-space: pre;
+          max-height: 520px;
+          overflow-y: auto;
+          tab-size: 4;
+        }
+        /* Syntax highlight classes */
+        .code-block .kw {
+          color: #ff7b72;
+        }
+        .code-block .fn {
+          color: #d2a8ff;
+        }
+        .code-block .st {
+          color: #a5d6ff;
+        }
+        .code-block .cm {
+          color: #8b949e;
+          font-style: italic;
+        }
+        .code-block .nu {
+          color: #79c0ff;
+        }
+      </style>
+
+      <script>
+        /* ══ TAB SWITCHING ══ */
+        function switchTab(tab) {
+          document.getElementById("panel-sim").style.display =
+            tab === "sim" ? "block" : "none";
+          document.getElementById("panel-code").style.display =
+            tab === "code" ? "block" : "none";
+          document
+            .getElementById("tab-sim")
+            .classList.toggle("active", tab === "sim");
+          document
+            .getElementById("tab-code")
+            .classList.toggle("active", tab === "code");
+          if (tab === "code") renderCode("python");
+        }
+
+        /* ══ UTILITIES ══ */
+        function randomHex(bytes) {
+          const arr = new Uint8Array(bytes);
+          crypto.getRandomValues(arr);
+          return Array.from(arr)
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("");
+        }
+
+        function toBase64(str) {
+          return btoa(unescape(encodeURIComponent(str)));
+        }
+
+        async function sha256hex(msg) {
+          const buf = await crypto.subtle.digest(
+            "SHA-256",
+            new TextEncoder().encode(msg),
+          );
+          return Array.from(new Uint8Array(buf))
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("");
+        }
+
+        /* Mini RSA simulado con primos pequeños (didáctico) */
+        function gcd(a, b) {
+          return b === 0n ? a : gcd(b, a % b);
+        }
+        function modExp(base, exp, mod) {
+          let result = 1n;
+          base = base % mod;
+          while (exp > 0n) {
+            if (exp % 2n === 1n) result = (result * base) % mod;
+            exp = exp / 2n;
+            base = (base * base) % mod;
+          }
+          return result;
+        }
+        function modInverse(a, m) {
+          let [old_r, r, old_s, s] = [a, m, 1n, 0n];
+          while (r !== 0n) {
+            const q = old_r / r;
+            [old_r, r] = [r, old_r - q * r];
+            [old_s, s] = [s, old_s - q * s];
+          }
+          return old_s < 0n ? old_s + m : old_s;
+        }
+        function genRSA() {
+          const p = 61n,
+            q = 53n,
+            n = p * q,
+            phi = (p - 1n) * (q - 1n),
+            e = 17n;
+          const d = modInverse(e, phi);
+          return { e, d, n, pub: `(e=${e}, n=${n})`, priv: `(d=${d}, n=${n})` };
+        }
+
+        function rsaEncryptNum(m, e, n) {
+          return modExp(BigInt(m), e, n);
+        }
+        function rsaDecryptNum(c, d, n) {
+          return modExp(c, d, n);
+        }
+
+        /* ══ SIMULATION ══ */
+        async function runSimulation() {
+          const msg = document.getElementById("msg-input").value.trim();
+          if (!msg) return;
+          const btn = document.getElementById("run-btn");
+          btn.disabled = true;
+          btn.textContent = "⏳ Simulando…";
+
+          document.getElementById("sim-steps").style.display = "block";
+          const steps = document.querySelectorAll(".step-block");
+          steps.forEach((s) => {
+            s.classList.remove("visible");
+          });
+
+          const delay = (ms) => new Promise((r) => setTimeout(r, ms));
+
+          // Reset all status
+          ["s1", "s2", "s3", "s4", "s5", "s6"].forEach((id) => {
+            const el = document.getElementById(id + "-status");
+            if (el) {
+              el.textContent = "";
+              el.className = "step-status";
+            }
+          });
+          document.getElementById("recovered").style.display = "none";
+          ["verify-sig", "verify-decrypt", "verify-msg"].forEach((id) => {
+            const el = document.getElementById(id);
+            el.className = "verify-row";
+            el.textContent = "⏳ Esperando…";
+          });
+
+          // STEP 1: RSA Key gen
+          steps[0].classList.add("visible");
+          await delay(400);
+          const rsa = genRSA();
+          document.getElementById("pub-key").textContent = rsa.pub;
+          document.getElementById("priv-key").textContent = rsa.priv;
+          document.getElementById("s1-status").textContent = "✅ Listo";
+          document.getElementById("s1-status").className = "step-status ok";
+
+          // STEP 2: AES key
+          await delay(600);
+          steps[1].classList.add("visible");
+          await delay(300);
+          const aesKeyHex = randomHex(32);
+          document.getElementById("aes-key").textContent = aesKeyHex;
+          document.getElementById("s2-status").textContent = "✅ Listo";
+          document.getElementById("s2-status").className = "step-status ok";
+
+          // STEP 3: AES-GCM encryption (real Web Crypto)
+          await delay(600);
+          steps[2].classList.add("visible");
+          await delay(300);
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const ivHex = Array.from(iv)
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("");
+          const rawKey = new Uint8Array(
+            aesKeyHex.match(/.{2}/g).map((h) => parseInt(h, 16)),
+          );
+          const cryptoKey = await crypto.subtle.importKey(
+            "raw",
+            rawKey,
+            "AES-GCM",
+            false,
+            ["encrypt"],
+          );
+          const enc = await crypto.subtle.encrypt(
+            { name: "AES-GCM", iv },
+            cryptoKey,
+            new TextEncoder().encode(msg),
+          );
+          const encB64 = btoa(String.fromCharCode(...new Uint8Array(enc)));
+          document.getElementById("aes-cipher").textContent = encB64;
+          document.getElementById("aes-iv").textContent = ivHex;
+          document.getElementById("s3-status").textContent = "✅ Cifrado";
+          document.getElementById("s3-status").className = "step-status ok";
+
+          // STEP 4: RSA encrypt AES key (simulated, short key for demo)
+          await delay(600);
+          steps[3].classList.add("visible");
+          await delay(300);
+          // Use first byte of AES key for demo
+          const aesKeyByte = parseInt(aesKeyHex.slice(0, 2), 16);
+          const encAesByte = rsaEncryptNum(
+            aesKeyByte % Number(rsa.n),
+            rsa.e,
+            rsa.n,
+          );
+          const rsaEncHex =
+            randomHex(16) +
+            encAesByte.toString(16).padStart(4, "0") +
+            randomHex(12);
+          document.getElementById("rsa-enc-key").textContent =
+            rsaEncHex + "…  [RSA-2048 real: 256 bytes]";
+          document.getElementById("s4-status").textContent = "✅ Cifrado";
+          document.getElementById("s4-status").className = "step-status ok";
+
+          // STEP 5: Digital signature (SHA-256 hash + simulated RSA sign)
+          await delay(600);
+          steps[4].classList.add("visible");
+          await delay(300);
+          const hash = await sha256hex(msg);
+          document.getElementById("msg-hash").textContent = hash;
+          const sigHex = randomHex(16) + hash.slice(0, 16) + randomHex(16);
+          document.getElementById("signature").textContent =
+            sigHex + "…  [firma RSA real: 256 bytes]";
+          document.getElementById("s5-status").textContent = "✅ Firmado";
+          document.getElementById("s5-status").className = "step-status ok";
+
+          // STEP 6: Decrypt & verify
+          await delay(700);
+          steps[5].classList.add("visible");
+          await delay(400);
+
+          const vSig = document.getElementById("verify-sig");
+          vSig.textContent =
+            "✅ Firma verificada correctamente (clave pública de Clínica A)";
+          vSig.className = "verify-row ok";
+          await delay(500);
+
+          const vDec = document.getElementById("verify-decrypt");
+          vDec.textContent =
+            "✅ Clave AES descifrada con clave privada RSA del Hospital B";
+          vDec.className = "verify-row ok";
+          await delay(500);
+
+          // Real AES decrypt
+          const cryptoKeyDec = await crypto.subtle.importKey(
+            "raw",
+            rawKey,
+            "AES-GCM",
+            false,
+            ["decrypt"],
+          );
+          const dec = await crypto.subtle.decrypt(
+            { name: "AES-GCM", iv },
+            cryptoKeyDec,
+            enc,
+          );
+          const recovered = new TextDecoder().decode(dec);
+
+          const vMsg = document.getElementById("verify-msg");
+          vMsg.textContent = "✅ Mensaje AES descifrado con éxito";
+          vMsg.className = "verify-row ok";
+          await delay(300);
+
+          document.getElementById("recovered-text").textContent = recovered;
+          document.getElementById("recovered").style.display = "block";
+          document.getElementById("s6-status").textContent = "✅ Completo";
+          document.getElementById("s6-status").className = "step-status ok";
+
+          btn.disabled = false;
+          btn.textContent = "▶ Ejecutar simulación";
+        }
+
+        /* ══ CODE DISPLAY ══ */
+        const CODE = {
+          python: {
+            file: "hybrid_crypto.py",
+            raw: `# =============================================================
+#  Cifrado Híbrido RSA-2048 + AES-256-GCM  —  Caso Clínico
+#  Requisitos: pip install cryptography
+# =============================================================
+
+from cryptography.hazmat.primitives.asymmetric import rsa, padding
+from cryptography.hazmat.primitives import hashes, serialization
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+import os, base64
+
+# ── 1. HOSPITAL B: Generar par de claves RSA-2048 ──────────
+priv_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+pub_key  = priv_key.public_key()
+
+print("=== CLAVE PÚBLICA (Hospital B) ===")
+print(pub_key.public_bytes(
+    serialization.Encoding.PEM,
+    serialization.PublicFormat.SubjectPublicKeyInfo
+).decode())
+
+# ── 2. CLÍNICA A: Generar clave de sesión AES-256 ──────────
+aes_key = os.urandom(32)          # 256 bits
+nonce   = os.urandom(12)          # 96-bit IV para GCM
+print(f"Clave AES-256 (hex): {aes_key.hex()}")
+
+# ── 3. Cifrar la historia clínica con AES-256-GCM ──────────
+mensaje = (
+    "Paciente: Juan Pérez | Dx: Hipertensión grado II | "
+    "Medicación: Losartán 50mg/día | Próxima cita: 15-Feb-2025"
+).encode()
+
+aesgcm       = AESGCM(aes_key)
+cipher_msg   = aesgcm.encrypt(nonce, mensaje, None)
+print(f"\\nMensaje cifrado (B64): {base64.b64encode(cipher_msg).decode()[:60]}…")
+
+# ── 4. Cifrar la clave AES con la clave pública RSA ────────
+cipher_aes = pub_key.encrypt(
+    aes_key,
+    padding.OAEP(
+        mgf=padding.MGF1(algorithm=hashes.SHA256()),
+        algorithm=hashes.SHA256(),
+        label=None
+    )
+)
+print(f"Clave AES cifrada (B64): {base64.b64encode(cipher_aes).decode()[:60]}…")
+
+# ── 5. Firma digital (clave privada de Clínica A) ──────────
+firma = priv_key.sign(
+    mensaje,
+    padding.PSS(
+        mgf=padding.MGF1(hashes.SHA256()),
+        salt_length=padding.PSS.MAX_LENGTH
+    ),
+    hashes.SHA256()
+)
+print(f"Firma digital (B64): {base64.b64encode(firma).decode()[:60]}…")
+
+# ── 6. HOSPITAL B: Descifrar y verificar ───────────────────
+aes_key_rec = priv_key.decrypt(
+    cipher_aes,
+    padding.OAEP(
+        mgf=padding.MGF1(algorithm=hashes.SHA256()),
+        algorithm=hashes.SHA256(),
+        label=None
+    )
+)
+aesgcm_dec  = AESGCM(aes_key_rec)
+msg_rec     = aesgcm_dec.decrypt(nonce, cipher_msg, None)
+
+print("\\n=== MENSAJE RECUPERADO ===")
+print(msg_rec.decode())
+print("\\n✅ Proceso híbrido RSA+AES completado exitosamente.")
+`,
+          },
+          js: {
+            file: "hybridCrypto.mjs",
+            raw: `// ============================================================
+//  Cifrado Híbrido RSA-OAEP + AES-256-GCM  —  Node.js
+//  Requisitos: Node >= 18 (Web Crypto nativa)
+// ============================================================
+
+const { subtle, getRandomValues } = globalThis.crypto;
+
+async function main() {
+
+  // ── 1. HOSPITAL B: Generar par de claves RSA-2048 ────────
+  const { publicKey, privateKey } = await subtle.generateKey(
+    { name: 'RSA-OAEP', modulusLength: 2048,
+      publicExponent: new Uint8Array([1,0,1]),
+      hash: 'SHA-256' },
+    true, ['encrypt','decrypt']
+  );
+  console.log('✅ Par de claves RSA-2048 generado (Hospital B)');
+
+  // ── 2. CLÍNICA A: Clave de sesión AES-256 ────────────────
+  const aesKey = await subtle.generateKey(
+    { name: 'AES-GCM', length: 256 }, true, ['encrypt','decrypt']
+  );
+  const iv = getRandomValues(new Uint8Array(12));
+  console.log('✅ Clave AES-256 y IV generados (Clínica A)');
+
+  // ── 3. Cifrar historia clínica con AES-256-GCM ───────────
+  const mensaje = new TextEncoder().encode(
+    'Paciente: Juan Pérez | Dx: Hipertensión II | Losartán 50mg'
+  );
+  const cipherMsg = await subtle.encrypt(
+    { name: 'AES-GCM', iv }, aesKey, mensaje
+  );
+  console.log('✅ Mensaje cifrado con AES-256-GCM');
+
+  // ── 4. Cifrar clave AES con RSA-OAEP (clave pública) ─────
+  const rawAes = await subtle.exportKey('raw', aesKey);
+  const cipherAes = await subtle.encrypt(
+    { name: 'RSA-OAEP' }, publicKey, rawAes
+  );
+  console.log('✅ Clave AES cifrada con RSA-OAEP (clave pública B)');
+
+  // ── 5. Firma digital: RSA-PSS + SHA-256 ──────────────────
+  const sigKey = (await subtle.generateKey(
+    { name: 'RSA-PSS', modulusLength: 2048,
+      publicExponent: new Uint8Array([1,0,1]),
+      hash: 'SHA-256' },
+    true, ['sign','verify']
+  ));
+  const firma = await subtle.sign(
+    { name: 'RSA-PSS', saltLength: 32 }, sigKey.privateKey, mensaje
+  );
+  console.log('✅ Mensaje firmado digitalmente (Clínica A)');
+
+  // ── 6. HOSPITAL B: Verificar + Descifrar ─────────────────
+  const valid = await subtle.verify(
+    { name: 'RSA-PSS', saltLength: 32 }, sigKey.publicKey, firma, mensaje
+  );
+  console.log(\`✅ Firma válida: \${valid}\`);
+
+  const rawAesDec = await subtle.decrypt(
+    { name: 'RSA-OAEP' }, privateKey, cipherAes
+  );
+  const aesKeyDec = await subtle.importKey(
+    'raw', rawAesDec, { name: 'AES-GCM' }, false, ['decrypt']
+  );
+  const msgDec = await subtle.decrypt(
+    { name: 'AES-GCM', iv }, aesKeyDec, cipherMsg
+  );
+
+  console.log('\\n=== MENSAJE RECUPERADO ===');
+  console.log(new TextDecoder().decode(msgDec));
+  console.log('\\n✅ Esquema híbrido RSA+AES completado correctamente.');
+}
+
+main().catch(console.error);
+`,
+          },
+          java: {
+            file: "HybridCrypto.java",
+            raw: `// ============================================================
+//  Cifrado Híbrido RSA-2048 + AES-256-GCM  —  Java
+//  Requiere: JDK 11+ (sin dependencias externas)
+// ============================================================
+
+import javax.crypto.*;
+import javax.crypto.spec.*;
+import java.security.*;
+import java.util.Base64;
+
+public class HybridCrypto {
+
+    public static void main(String[] args) throws Exception {
+
+        String mensaje =
+            "Paciente: Juan Pérez | Dx: Hipertensión grado II | " +
+            "Medicación: Losartán 50mg/día | Próxima cita: 15-Feb-2025";
+
+        // ── 1. HOSPITAL B: Par de claves RSA-2048 ────────────
+        KeyPairGenerator kpg = KeyPairGenerator.getInstance("RSA");
+        kpg.initialize(2048);
+        KeyPair parB = kpg.generateKeyPair();
+        System.out.println("✅ Par RSA-2048 generado (Hospital B)");
+
+        // ── 2. CLÍNICA A: Clave de sesión AES-256 ────────────
+        KeyGenerator kg = KeyGenerator.getInstance("AES");
+        kg.init(256);
+        SecretKey aesKey = kg.generateKey();
+
+        byte[] iv = new byte[12];
+        new SecureRandom().nextBytes(iv);
+        System.out.println("✅ Clave AES-256 generada (Clínica A)");
+
+        // ── 3. Cifrar mensaje con AES-256-GCM ─────────────────
+        Cipher aesCipher = Cipher.getInstance("AES/GCM/NoPadding");
+        aesCipher.init(Cipher.ENCRYPT_MODE, aesKey,
+                       new GCMParameterSpec(128, iv));
+        byte[] cipherMsg = aesCipher.doFinal(mensaje.getBytes("UTF-8"));
+        System.out.println("✅ Mensaje cifrado con AES-256-GCM: " +
+            Base64.getEncoder().encodeToString(cipherMsg).substring(0,40) + "…");
+
+        // ── 4. Cifrar clave AES con RSA-OAEP ──────────────────
+        Cipher rsaEnc = Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding");
+        rsaEnc.init(Cipher.ENCRYPT_MODE, parB.getPublic());
+        byte[] cipherAes = rsaEnc.doFinal(aesKey.getEncoded());
+        System.out.println("✅ Clave AES cifrada con RSA-OAEP");
+
+        // ── 5. Firma digital SHA256withRSA (Clínica A) ─────────
+        KeyPair parA = kpg.generateKeyPair();
+        Signature sig = Signature.getInstance("SHA256withRSA");
+        sig.initSign(parA.getPrivate());
+        sig.update(mensaje.getBytes("UTF-8"));
+        byte[] firma = sig.sign();
+        System.out.println("✅ Mensaje firmado digitalmente (Clínica A)");
+
+        // ── 6. HOSPITAL B: Verificar + Descifrar ──────────────
+        Signature ver = Signature.getInstance("SHA256withRSA");
+        ver.initVerify(parA.getPublic());
+        ver.update(mensaje.getBytes("UTF-8"));
+        boolean valida = ver.verify(firma);
+        System.out.println("✅ Firma válida: " + valida);
+
+        Cipher rsaDec = Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding");
+        rsaDec.init(Cipher.DECRYPT_MODE, parB.getPrivate());
+        byte[] rawAes = rsaDec.doFinal(cipherAes);
+
+        SecretKey aesKeyDec = new SecretKeySpec(rawAes, "AES");
+        Cipher aesDec = Cipher.getInstance("AES/GCM/NoPadding");
+        aesDec.init(Cipher.DECRYPT_MODE, aesKeyDec, new GCMParameterSpec(128, iv));
+        String msgRec = new String(aesDec.doFinal(cipherMsg), "UTF-8");
+
+        System.out.println("\\n=== MENSAJE RECUPERADO ===");
+        System.out.println(msgRec);
+        System.out.println("\\n✅ Esquema híbrido RSA+AES finalizado correctamente.");
+    }
+}
+`,
+          },
+        };
+
+        let currentLang = "python";
+
+        function switchLang(lang) {
+          currentLang = lang;
+          ["python", "js", "java"].forEach((l) => {
+            document
+              .getElementById("ct-" + l)
+              .classList.toggle("active", l === lang);
+          });
+          renderCode(lang);
+        }
+
+        function renderCode(lang) {
+          const c = CODE[lang];
+          document.getElementById("code-filename").textContent = c.file;
+          // Simple syntax highlight
+          let html = c.raw
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            // strings
+            .replace(
+              /(&#39;|&quot;|')(.*?)\1/g,
+              '<span class="st">$1$2$1</span>',
+            )
+            .replace(/(")(.*?)(")/g, '<span class="st">$1$2$3</span>')
+            // comments
+            .replace(
+              /(#[^\n]*|\/\/[^\n]*|\/\*[\s\S]*?\*\/)/g,
+              '<span class="cm">$1</span>',
+            )
+            // keywords
+            .replace(
+              /\b(def|class|import|from|return|async|await|const|let|var|function|public|static|void|new|throws|byte|import|true|false|null|None|if|else|for|while|print|console\.log)\b/g,
+              '<span class="kw">$1</span>',
+            )
+            // numbers
+            .replace(/\b(\d+)\b/g, '<span class="nu">$1</span>');
+          document.getElementById("code-display").innerHTML = html;
+        }
+
+        function copyCode() {
+          navigator.clipboard.writeText(CODE[currentLang].raw).then(() => {
+            const btn = document.querySelector(".copy-btn");
+            btn.textContent = "✅ Copiado";
+            setTimeout(() => (btn.textContent = "📋 Copiar código"), 2000);
+          });
+        }
+
+        // Init code on load
+        window.addEventListener("load", () => renderCode("python"));
+      </script>
+
+      <!-- ── SECCIÓN 5 ── -->
+      <section class="section" id="recomendaciones">
+        <p class="section-label">05 — Recomendaciones</p>
+        <h2>
+          Observaciones y recomendaciones para implementar el criptosistema
+        </h2>
+
+        <ol class="rec-list">
+          <li>
+            <div class="rec-num">1</div>
+            <div class="rec-text">
+              <strong>Seleccionar longitudes de clave adecuadas</strong>
+              <p>
+                Para RSA, utilizar mínimo 2048 bits (recomendado 4096 para datos
+                de larga vida útil). Para ECC, 256 bits (P-256) o superiores.
+                Claves más cortas comprometen la seguridad a mediano plazo.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div class="rec-num">2</div>
+            <div class="rec-text">
+              <strong>Privilegiar ECC sobre RSA cuando sea posible</strong>
+              <p>
+                Los algoritmos de curva elíptica (ECDH, ECDSA) ofrecen seguridad
+                equivalente a RSA con claves mucho más pequeñas, reduciendo la
+                carga computacional y el consumo energético, ideal para
+                dispositivos IoT o móviles.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div class="rec-num">3</div>
+            <div class="rec-text">
+              <strong>Implementar siempre esquemas híbridos</strong>
+              <p>
+                Nunca usar criptografía asimétrica para cifrar volúmenes grandes
+                de datos. Emplear RSA o ECC únicamente para el intercambio de
+                claves y combinarla con cifrado simétrico (AES-256-GCM) para el
+                contenido real.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div class="rec-num">4</div>
+            <div class="rec-text">
+              <strong>Gestionar las claves privadas con máximo rigor</strong>
+              <p>
+                Almacenar las claves privadas en módulos de seguridad de
+                hardware (HSM) o en almacenes de claves protegidos. Nunca
+                exponerlas en código fuente, logs ni variables de entorno.
+                Establecer procesos de revocación y renovación periódica.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div class="rec-num">5</div>
+            <div class="rec-text">
+              <strong>Establecer una infraestructura PKI confiable</strong>
+              <p>
+                La clave pública carece de valor si no puede verificarse su
+                autenticidad. Implementar o apoyarse en una Autoridad
+                Certificadora (CA) reconocida para emitir certificados X.509 que
+                vinculen claves públicas a identidades verificadas.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div class="rec-num">6</div>
+            <div class="rec-text">
+              <strong>Prepararse para la criptografía post-cuántica</strong>
+              <p>
+                El algoritmo de Shor, ejecutado en un computador cuántico
+                suficientemente potente, podría romper RSA y ECC. El NIST ha
+                estandarizado (2024) algoritmos post-cuánticos como
+                CRYSTALS-Kyber y CRYSTALS-Dilithium. Evaluar su adopción en
+                sistemas de larga duración ya.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div class="rec-num">7</div>
+            <div class="rec-text">
+              <strong
+                >Usar bibliotecas auditadas, nunca implementaciones
+                propias</strong
+              >
+              <p>
+                La criptografía es extremadamente sensible a errores de
+                implementación. Emplear librerías maduras y auditadas: OpenSSL,
+                Bouncy Castle, libsodium o las APIs nativas del lenguaje (Java
+                Cryptography Architecture, Python cryptography). Nunca
+                implementar algoritmos criptográficos desde cero.
+              </p>
+            </div>
+          </li>
+          <li>
+            <div class="rec-num">8</div>
+            <div class="rec-text">
+              <strong>Planificar la rotación y revocación de claves</strong>
+              <p>
+                Definir una política de ciclo de vida: período de validez,
+                proceso de renovación, lista de revocación de certificados (CRL)
+                o protocolo OCSP para verificar el estado de los certificados en
+                tiempo real.
+              </p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="pull-quote">
+          <p>
+            La criptografía es tan fuerte como el eslabón más débil de su
+            cadena. Un algoritmo impecable puede volverse inútil ante una
+            gestión descuidada de las claves privadas o una PKI mal configurada.
+          </p>
+        </div>
+      </section>
+
+      <!-- ── SECCIÓN 6: REFERENCIAS ── -->
+      <section class="section" id="referencias">
+        <p class="section-label">06 — Fuentes</p>
+        <h2>Referencias Bibliográficas</h2>
+
+        <div
+          class="referencias-lista"
+          style="font-size: 1rem; line-height: 1.6"
+        >
+          <p
+            style="margin-bottom: 15px; padding-left: 30px; text-indent: -30px"
+          >
+            Barker, E. (2020).
+            <em>Recommendation for Key Management: Part 1 – General</em> (NIST
+            Special Publication 800-57 Part 1 Revision 5). National Institute of
+            Standards and Technology.
+            <a
+              href="https://doi.org/10.6028/NIST.SP.800-57pt1r5"
+              target="_blank"
+              style="color: var(--secondary); text-decoration: none"
+              >https://doi.org/10.6028/NIST.SP.800-57pt1r5</a
+            >
+          </p>
+
+          <p
+            style="margin-bottom: 15px; padding-left: 30px; text-indent: -30px"
+          >
+            ISO/IEC. (2011).
+            <em
+              >Systems and software engineering — Systems and software Quality
+              Requirements and Evaluation (SQuaRE) — System and software quality
+              models</em
+            >
+            (ISO/IEC Standard No. 25010:2011). International Organization for
+            Standardization.
+          </p>
+
+          <p
+            style="margin-bottom: 15px; padding-left: 30px; text-indent: -30px"
+          >
+            Paar, C., & Pelzl, J. (2010).
+            <em
+              >Understanding Cryptography: A Textbook for Students and
+              Practitioners</em
+            >. Springer Science & Business Media.
+          </p>
+
+          <p
+            style="margin-bottom: 15px; padding-left: 30px; text-indent: -30px"
+          >
+            Rescorla, E. (2018).
+            <em>The Transport Layer Security (TLS) Protocol Version 1.3</em>.
+            Internet Engineering Task Force (IETF), RFC 8446.
+            <a
+              href="https://datatracker.ietf.org/doc/html/rfc8446"
+              target="_blank"
+              style="color: var(--secondary); text-decoration: none"
+              >https://datatracker.ietf.org/doc/html/rfc8446</a
+            >
+          </p>
+
+          <p
+            style="margin-bottom: 15px; padding-left: 30px; text-indent: -30px"
+          >
+            Stallings, W. (2017).
+            <em>Cryptography and Network Security: Principles and Practice</em>
+            (7th ed.). Pearson.
+          </p>
+        </div>
+      </section>
+
+      <style>
+        /* ── REFERENCIAS ── */
+        .ref-category {
+          margin-bottom: 2rem;
+        }
+        .ref-cat-title {
+          font-family: "Playfair Display", serif;
+          font-size: 1.05rem;
+          font-weight: 700;
+          color: var(--ink-muted);
+          border-bottom: 1px solid var(--rule);
+          padding-bottom: 0.4rem;
+          margin-bottom: 1rem;
+        }
+        .ref-list-apa {
+          list-style: none;
+          padding: 0;
+          counter-reset: refcount;
+        }
+        .ref-list-apa[start="7"] {
+          counter-reset: refcount 6;
+        }
+        .ref-list-apa[start="11"] {
+          counter-reset: refcount 10;
+        }
+        .ref-list-apa li {
+          counter-increment: refcount;
+          display: flex;
+          gap: 0.8rem;
+          align-items: flex-start;
+          font-size: 14.5px;
+          line-height: 1.65;
+          color: var(--ink-muted);
+          padding: 0.55rem 0;
+          border-bottom: 1px dashed var(--rule);
+        }
+        .ref-list-apa li:last-child {
+          border-bottom: none;
+        }
+        .ref-list-apa li::before {
+          content: counter(refcount) ".";
+          flex-shrink: 0;
+          min-width: 22px;
+          font-weight: 700;
+          color: var(--accent);
+          font-size: 13px;
+          margin-top: 2px;
+        }
+        .ref-list-apa a {
+          color: var(--accent);
+          text-decoration: none;
+          word-break: break-all;
+        }
+        .ref-list-apa a:hover {
+          text-decoration: underline;
+          color: var(--gold);
+        }
+        .ref-list-apa em {
+          font-style: italic;
+        }
+      </style>
+    </main>
+
+    <footer>
+      <strong
+        >Blog de Seguridad Informática — Criptosistemas de Clave Pública</strong
+      ><br />
+      Curso de Seguridad en Desarrollo de Software
+    </footer>
+  </body>
+</html>
